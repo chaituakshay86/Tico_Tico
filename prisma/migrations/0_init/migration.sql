@@ -1,0 +1,3 @@
+-- Baseline migration for existing Supabase schema
+-- This migration records the current schema state
+-- No actual changes are applied as the schema already exists
