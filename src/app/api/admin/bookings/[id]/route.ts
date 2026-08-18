@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/adminAuth";
-import { BookingStatus, PaymentStatus } from "@prisma/client";
+import { BookingStatusEnum, PaymentStatusEnum } from "@/lib/enums";
+import type { BookingStatus, PaymentStatus } from "@/lib/enums";
 import { eventBus } from "@/lib/events/bus";
 import { createEventEnvelope } from "@/lib/events/publisher";
 

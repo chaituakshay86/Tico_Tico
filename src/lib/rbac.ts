@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { extractToken, verifyToken } from "@/lib/auth";
-import { Role } from "@prisma/client";
+import { RoleEnum } from "@/lib/enums";
+import type { Role } from "@/lib/enums";
 
 // Enterprise Logical Roles mapping to Prisma Role enum
 export type EnterpriseRole =

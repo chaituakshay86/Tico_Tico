@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { extractToken, verifyToken } from "@/lib/auth";
-import { PaymentMethod } from "@prisma/client";
+import { PaymentMethodEnum } from "@/lib/enums";
+import type { PaymentMethod } from "@/lib/enums";
 import { eventBus } from "@/lib/events/bus";
 import { createEventEnvelope } from "@/lib/events/publisher";
 
@@ -95,13 +96,13 @@ export async function POST(request: NextRequest) {
     }
 
     // 7. Validate payment method
-    let paymentMethod: PaymentMethod = PaymentMethod.CREDIT_CARD;
+    let paymentMethod: PaymentMethod = PaymentMethodEnum.CREDIT_CARD;
     if (method) {
-      if (Object.values(PaymentMethod).includes(method as PaymentMethod)) {
+      if (Object.values(PaymentMethodEnum).includes(method as PaymentMethod)) {
         paymentMethod = method as PaymentMethod;
       } else {
         return NextResponse.json(
-          { success: false, error: `Invalid payment method. Allowed: ${Object.values(PaymentMethod).join(", ")}` },
+          { success: false, error: `Invalid payment method. Allowed: ${Object.values(PaymentMethodEnum).join(", ")}` },
           { status: 400 }
         );
       }

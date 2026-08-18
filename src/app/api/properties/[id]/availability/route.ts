@@ -74,7 +74,7 @@ export async function GET(
         dateRangeError = "checkOut date must be after checkIn date";
       } else {
         // Check overlap with existing active bookings
-        const hasConflict = activeBookings.some((booking) => {
+        const hasConflict = activeBookings.some((booking: any) => {
           const bCheckIn = new Date(booking.checkIn);
           const bCheckOut = new Date(booking.checkOut);
           return requestedCheckIn < bCheckOut && requestedCheckOut > bCheckIn;

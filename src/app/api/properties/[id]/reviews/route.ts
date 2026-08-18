@@ -165,7 +165,7 @@ export async function POST(
       reviewsCount > 0
         ? parseFloat(
             (
-              allPropertyReviews.reduce((sum, r) => sum + r.rating, 0) /
+              allPropertyReviews.reduce((sum: number, r: any) => sum + r.rating, 0) /
               reviewsCount
             ).toFixed(1)
           )
