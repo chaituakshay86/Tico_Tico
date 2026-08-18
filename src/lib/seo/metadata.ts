@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Locale, DEFAULT_LOCALE, getCanonicalPathname } from "@/lib/i18n";
-import { CmsSeoMetadata } from "@/lib/cms";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://ticoticocostarica.com";
 export const SITE_NAME = "TicoTico Costa Rica";
@@ -11,7 +10,6 @@ export interface GenerateSeoOptions {
   pathname?: string;
   locale?: Locale;
   image?: string;
-  cmsSeo?: CmsSeoMetadata | null;
   noIndex?: boolean;
 }
 
@@ -30,7 +28,7 @@ const DEFAULT_SEO: Record<Locale, { title: string; description: string }> = {
 
 /**
  * Generates dynamic, SEO-compliant metadata for Next.js App Router.
- * Supports CMS SEO fallbacks, canonical URLs, localized hreflang, Open Graph, and Twitter Cards.
+ * Supports canonical URLs, localized hreflang, Open Graph, and Twitter Cards.
  */
 export function generateSeoMetadata(options: GenerateSeoOptions = {}): Metadata {
   const {
@@ -39,39 +37,30 @@ export function generateSeoMetadata(options: GenerateSeoOptions = {}): Metadata 
     pathname = "/",
     locale = DEFAULT_LOCALE,
     image = `${SITE_URL}/images/og-default.jpg`,
-    cmsSeo,
     noIndex = false,
   } = options;
 
   const canonicalPath = getCanonicalPathname(pathname);
   const isSpanish = locale === "es";
 
-  // Title resolution priority: CMS -> Custom -> Default
-  const title =
-    (isSpanish ? cmsSeo?.metaTitleEs || cmsSeo?.metaTitle : cmsSeo?.metaTitle) ||
-    customTitle ||
-    DEFAULT_SEO[locale].title;
+  // Title resolution priority: Custom -> Default
+  const title = customTitle || DEFAULT_SEO[locale].title;
 
-  // Description resolution priority: CMS -> Custom -> Default
-  const description =
-    (isSpanish ? cmsSeo?.metaDescriptionEs || cmsSeo?.metaDescription : cmsSeo?.metaDescription) ||
-    customDescription ||
-    DEFAULT_SEO[locale].description;
+  // Description resolution priority: Custom -> Default
+  const description = customDescription || DEFAULT_SEO[locale].description;
 
   // Canonical and localized URLs
   const canonicalUrl = `${SITE_URL}${isSpanish ? "/es" : ""}${canonicalPath === "/" ? "" : canonicalPath}`;
   const enUrl = `${SITE_URL}${canonicalPath === "/" ? "" : canonicalPath}`;
   const esUrl = `${SITE_URL}/es${canonicalPath === "/" ? "" : canonicalPath}`;
 
-  const keywords = cmsSeo?.keywords && cmsSeo.keywords.length > 0
-    ? cmsSeo.keywords
-    : [
-        "Costa Rica Luxury Villas",
-        "Papagayo Vacation Rental",
-        "Manuel Antonio Luxury Stays",
-        "TicoTico Costa Rica",
-        "Eco Luxury Resorts",
-      ];
+  const keywords = [
+    "Costa Rica Luxury Villas",
+    "Papagayo Vacation Rental",
+    "Manuel Antonio Luxury Stays",
+    "TicoTico Costa Rica",
+    "Eco Luxury Resorts",
+  ];
 
   const metadata: Metadata = {
     title,

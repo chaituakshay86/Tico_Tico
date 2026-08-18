@@ -25,7 +25,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { generateBreadcrumbJsonLd, generateFaqJsonLd } from "@/lib/seo/jsonLd";
-import { CmsFaq, cmsRepository } from "@/lib/cms";
+
+// FAQ Type Definition
+interface FAQ {
+  id: string;
+  category: string;
+  order: number;
+  question: string;
+  questionEs: string;
+  answer: string;
+  answerEs: string;
+}
 
 // Supported Categories with Display Icons
 const CATEGORIES = [
@@ -41,8 +51,8 @@ const CATEGORIES = [
   { id: "loyalty", label: "Loyalty", labelEs: "Círculo Privado", icon: Heart },
 ];
 
-// High quality fallback FAQ data matching CMS structure
-const FALLBACK_FAQS: CmsFaq[] = [
+// High quality fallback FAQ data
+const FALLBACK_FAQS: FAQ[] = [
   {
     id: "faq-1",
     category: "booking",
@@ -193,29 +203,21 @@ export default function FaqPage() {
   const isEs = lang === "es";
 
   // State
-  const [faqs, setFaqs] = useState<CmsFaq[]>([]);
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [openItems, setOpenItems] = useState<{ [key: string]: boolean }>({});
 
-  // Fetch FAQ from Sanity CMS
+  // Load FAQs from local data
   useEffect(() => {
-    async function loadFaqs() {
-      try {
-        const cmsFaqs = await cmsRepository.getFaqs();
-        if (cmsFaqs && cmsFaqs.length > 0) {
-          setFaqs(cmsFaqs);
-        } else {
-          setFaqs(FALLBACK_FAQS);
-        }
-      } catch {
-        setFaqs(FALLBACK_FAQS);
-      } finally {
-        setLoading(false);
-      }
+    try {
+      setFaqs(FALLBACK_FAQS);
+    } catch {
+      setFaqs(FALLBACK_FAQS);
+    } finally {
+      setLoading(false);
     }
-    loadFaqs();
   }, []);
 
   // Filter FAQs based on search and selected category
