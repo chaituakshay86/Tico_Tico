@@ -1,0 +1,251 @@
+// This is your Prisma schema file for TicoTico Costa Rica Luxury
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  GUEST
+  CONCIERGE
+  ADMIN
+  OWNER
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  FAILED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  UPI
+  BANK_TRANSFER
+}
+
+model User {
+  id            String        @id @default(cuid())
+  email         String        @unique
+  name          String?
+  phone         String?
+  role          Role          @default(GUEST)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  bookings      Booking[]
+  payments      Payment[]
+  reviews       Review[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Property {
+  id             String            @id @default(cuid())
+  slug           String            @unique
+  title          String
+  titleEs        String?
+  tagline        String
+  taglineEs      String?
+  location       String
+  locationEs     String?
+  region         String
+  pricePerNight  Float
+  bedrooms       Int
+  bathrooms      Float
+  maxGuests      Int
+  rating         Float             @default(5.0)
+  reviewsCount   Int               @default(0)
+  heroImage      String
+  description    String            @db.Text
+  descriptionEs  String?           @db.Text
+  featured       Boolean           @default(false)
+  badge          String?
+  badgeEs        String?
+  hasBeachAccess Boolean           @default(false)
+  hasPool        Boolean           @default(false)
+  hasChef        Boolean           @default(false)
+  categories     String[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  images         PropertyImage[]
+  amenities      PropertyAmenity[]
+  bookings       Booking[]
+  reviews        Review[]
+
+  @@map("properties")
+}
+
+model PropertyImage {
+  id         String   @id @default(cuid())
+  url        String
+  caption    String?
+  order      Int      @default(0)
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("property_images")
+}
+
+model PropertyAmenity {
+  id         String   @id @default(cuid())
+  name       String
+  nameEs     String?
+  icon       String?
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("property_amenities")
+}
+
+model Booking {
+  id               String        @id @default(cuid())
+  bookingReference String        @unique
+  checkIn          DateTime
+  checkOut         DateTime
+  guests           Int
+  totalAmount      Float
+  taxesAmount      Float
+  status           BookingStatus @default(PENDING)
+  specialRequests  String?       @db.Text
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  userId           String?
+  user             User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  propertyId       String
+  property         Property      @relation(fields: [propertyId], references: [id])
+
+  guestInfo        BookingGuest?
+  payment          Payment?
+
+  @@map("bookings")
+}
+
+model BookingGuest {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String
+  phone     String
+  bookingId String   @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("booking_guests")
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  amount        Float
+  currency      String        @default("USD")
+  method        PaymentMethod
+  status        PaymentStatus @default(PENDING)
+  transactionRef String?
+  receiptUrl    String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  bookingId     String        @unique
+  booking       Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  userId        String?
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("payments")
+}
+
+model Offer {
+  id            String   @id @default(cuid())
+  title         String
+  titleEs       String?
+  discount      String
+  description   String   @db.Text
+  descriptionEs String?  @db.Text
+  validity      String
+  validityEs    String?
+  code          String   @unique
+  image         String
+  minNights     Int      @default(1)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("offers")
+}
+
+model Experience {
+  id            String   @id @default(cuid())
+  title         String
+  titleEs       String?
+  category      String
+  duration      String
+  location      String
+  description   String   @db.Text
+  descriptionEs String?  @db.Text
+  image         String
+  pricePerPerson Float
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("experiences")
+}
+
+model Destination {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  tagline         String
+  taglineEs       String?
+  description     String   @db.Text
+  descriptionEs   String?  @db.Text
+  image           String
+  propertiesCount Int      @default(0)
+  vibe            String
+  vibeEs          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("destinations")
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  rating     Float
+  comment    String   @db.Text
+  createdAt  DateTime @default(now())
+
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("reviews")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  message   String   @db.Text
+  read      Boolean  @default(false)
+  type      String   @default("INFO")
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
