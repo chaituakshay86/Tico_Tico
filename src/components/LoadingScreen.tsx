@@ -1,27 +1,58 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+
+const PRELOADER_SESSION_KEY = "ticotico-preloader-seen";
 
 export default function LoadingScreen() {
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isMounted, setIsMounted] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isMounted, setIsMounted] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     setIsMounted(true);
-    // Lock scrolling while loading screen is active
+
+    if (window.sessionStorage.getItem(PRELOADER_SESSION_KEY)) {
+      setIsLoading(false);
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    const startedAt = performance.now();
+    const minimumDuration = prefersReducedMotion ? 0 : 650;
+    let hasFinished = false;
+    let finishTimer: ReturnType<typeof setTimeout> | undefined;
+
     document.body.style.overflow = "hidden";
 
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-      document.body.style.overflow = "";
-    }, 1800);
+    const finish = () => {
+      if (hasFinished) return;
+      hasFinished = true;
+
+      const remaining = Math.max(0, minimumDuration - (performance.now() - startedAt));
+      finishTimer = setTimeout(() => {
+        window.sessionStorage.setItem(PRELOADER_SESSION_KEY, "true");
+        setIsLoading(false);
+        document.body.style.overflow = previousOverflow;
+      }, remaining);
+    };
+
+    const maximumTimer = setTimeout(finish, 1500);
+
+    if (document.readyState === "complete") {
+      finish();
+    } else {
+      window.addEventListener("load", finish, { once: true });
+    }
 
     return () => {
-      clearTimeout(timer);
-      document.body.style.overflow = "";
+      clearTimeout(maximumTimer);
+      if (finishTimer) clearTimeout(finishTimer);
+      window.removeEventListener("load", finish);
+      document.body.style.overflow = previousOverflow;
     };
-  }, []);
+  }, [prefersReducedMotion]);
 
   if (!isMounted) return null;
 
@@ -31,25 +62,21 @@ export default function LoadingScreen() {
         <motion.div
           key="loading-screen"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.6, ease: "easeInOut" } }}
-          className="fixed inset-0 z-[9999] bg-[#FAF8F3] flex flex-col items-center justify-center text-[#06352A] overflow-hidden select-none w-screen h-screen"
+          exit={{ opacity: 0, transition: { duration: prefersReducedMotion ? 0.15 : 0.45, ease: "easeInOut" } }}
+          className="fixed inset-0 z-[9999] flex h-dvh w-full select-none flex-col items-center justify-center overflow-hidden bg-[#FAF8F3] text-[#06352A]"
         >
-          {/* Subtle Ambient Soft Glow */}
-          <div className="absolute w-[36rem] h-[36rem] bg-[#C89B3C]/12 rounded-full blur-[150px] pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col items-center text-center space-y-6 px-6">
-            {/* Official TicoTico Brand Logo with Subtle Breathing / Scale Animation */}
+          <div className="relative z-10 flex w-full max-w-md flex-col items-center px-6 text-center">
             <motion.div
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{
                 opacity: 1,
-                scale: [0.94, 1.02, 0.98, 1],
+                scale: prefersReducedMotion ? 1 : [0.96, 1.015, 1],
               }}
               transition={{
-                duration: 1.6,
+                duration: prefersReducedMotion ? 0.15 : 1.05,
                 ease: "easeInOut",
               }}
-              className="flex items-center justify-center max-w-[280px] sm:max-w-[360px] md:max-w-[440px] px-4"
+              className="flex w-[min(76vw,22rem)] items-center justify-center"
             >
               <img
                 src="/images/ticotico-logo.png"
@@ -58,13 +85,12 @@ export default function LoadingScreen() {
               />
             </motion.div>
 
-            {/* Minimal Elegant Gold Loading Line */}
-            <div className="w-48 h-[2px] bg-[#06352A]/10 rounded-full overflow-hidden mt-4">
+            <div className="mt-8 h-px w-40 overflow-hidden rounded-full bg-[#06352A]/10" aria-hidden="true">
               <motion.div
                 initial={{ x: "-100%" }}
-                animate={{ x: "0%" }}
-                transition={{ duration: 1.6, ease: "easeInOut" }}
-                className="w-full h-full bg-gradient-to-r from-[#C89B3C] via-[#E5C875] to-[#C89B3C]"
+                animate={{ x: prefersReducedMotion ? "0%" : "100%" }}
+                transition={{ duration: prefersReducedMotion ? 0.15 : 1.35, ease: "easeInOut" }}
+                className="h-full w-full bg-gradient-to-r from-[#C89B3C] via-[#E5C875] to-[#C89B3C]"
               />
             </div>
           </div>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Phone, Mail, Menu, X, Compass, Award, Calendar, Globe } from "lucide-react";
+import { Menu, X, Calendar } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 import { generateLocalizedPath } from "@/lib/i18n";
@@ -40,65 +40,23 @@ export default function Header() {
           : "bg-gradient-to-b from-[#06352A]/95 via-[#06352A]/70 to-transparent py-5"
       }`}
     >
-      {/* Top micro bar for VIP phone line */}
-      <div className="hidden lg:block border-b border-[#C89B3C]/20 pb-2 mb-3">
-        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center text-xs tracking-wider text-[#E8EFE9]/90">
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-2">
-              <Phone className="w-3.5 h-3.5 text-[#C89B3C]" /> {t("header.concierge")}: +1 (800) 555-TICO
-            </span>
-            <span className="flex items-center gap-2">
-              <Mail className="w-3.5 h-3.5 text-[#C89B3C]" /> reservations@ticoticocostarica.com
-            </span>
-          </div>
-
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5 text-[#C89B3C] font-medium">
-              <Award className="w-3.5 h-3.5" /> {t("header.award")} 2026
-            </span>
-
-            {/* Top Bar Language Selector */}
-            <div className="flex items-center gap-1.5 border border-[#C89B3C]/35 rounded-full px-2.5 py-0.5 bg-[#06352A]/80">
-              <Globe className="w-3 h-3 text-[#C89B3C]" />
-              <button
-                onClick={() => setLang("en")}
-                className={`text-[11px] font-semibold transition-colors ${
-                  lang === "en" ? "text-[#C89B3C]" : "text-[#E8EFE9]/70 hover:text-white"
-                }`}
-              >
-                EN
-              </button>
-              <span className="text-[#C89B3C]/40 text-xs">|</span>
-              <button
-                onClick={() => setLang("es")}
-                className={`text-[11px] font-semibold transition-colors ${
-                  lang === "es" ? "text-[#C89B3C]" : "text-[#E8EFE9]/70 hover:text-white"
-                }`}
-              >
-                ES
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link href="/" className="group flex items-center focus:outline-none py-1">
           <img
             src="/images/ticotico-logo.png"
             alt="TicoTico Costa Rica Luxury Vacation Rentals"
-            className="h-10 sm:h-12 w-auto object-contain brightness-0 invert filter transition-opacity group-hover:opacity-90"
+            className="h-9 sm:h-11 w-auto max-w-[10rem] object-contain brightness-0 invert filter transition-opacity group-hover:opacity-90"
           />
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden xl:flex items-center gap-6">
+        <nav className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-4 2xl:gap-5">
           {navLinks.map((link) => (
             <Link
               key={link.name}
               href={link.href}
-              className="text-xs uppercase tracking-widest font-medium text-[#FAF8F3]/90 hover:text-[#C89B3C] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#C89B3C] hover:after:w-full after:transition-all after:duration-300"
+              className="whitespace-nowrap text-[11px] 2xl:text-xs uppercase tracking-[0.12em] font-medium text-[#FAF8F3]/90 hover:text-[#C89B3C] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-[#C89B3C] hover:after:w-full after:transition-all after:duration-300"
             >
               {link.name}
             </Link>
@@ -106,43 +64,29 @@ export default function Header() {
         </nav>
 
         {/* Action Buttons & Desktop Language Switcher */}
-        <div className="hidden lg:flex items-center gap-4">
-          <div className="xl:hidden flex items-center gap-1 border border-[#C89B3C]/35 rounded-full px-2 py-1 bg-[#06352A]">
-            <button
-              onClick={() => setLang("en")}
-              className={`text-xs px-1.5 py-0.5 font-bold rounded ${
-                lang === "en" ? "bg-[#C89B3C] text-[#06352A]" : "text-[#FAF8F3]/80"
-              }`}
-            >
-              EN
-            </button>
-            <button
-              onClick={() => setLang("es")}
-              className={`text-xs px-1.5 py-0.5 font-bold rounded ${
-                lang === "es" ? "bg-[#C89B3C] text-[#06352A]" : "text-[#FAF8F3]/80"
-              }`}
-            >
-              ES
-            </button>
+        <div className="hidden xl:flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-1 border border-[#C89B3C]/35 rounded-full px-2 py-1 bg-[#06352A]">
+            <button onClick={() => setLang("en")} className={`text-[11px] px-1.5 py-0.5 font-bold rounded ${lang === "en" ? "bg-[#C89B3C] text-[#06352A]" : "text-[#FAF8F3]/80"}`}>EN</button>
+            <button onClick={() => setLang("es")} className={`text-[11px] px-1.5 py-0.5 font-bold rounded ${lang === "es" ? "bg-[#C89B3C] text-[#06352A]" : "text-[#FAF8F3]/80"}`}>ES</button>
           </div>
 
           <Link
             href="/login"
-            className="text-xs uppercase tracking-widest font-medium text-[#C89B3C] hover:text-white transition-colors border border-[#C89B3C]/40 px-4 py-2.5 rounded-full"
+            className="whitespace-nowrap text-[11px] uppercase tracking-[0.12em] font-medium text-[#C89B3C] hover:text-white transition-colors border border-[#C89B3C]/40 px-3 py-2 rounded-full"
           >
             {lang === "es" ? "ACCESO VIP" : "SIGN IN"}
           </Link>
 
           <Link
             href="/properties"
-            className="flex items-center gap-2 bg-gradient-to-r from-[#C89B3C] to-[#B0873E] hover:from-[#E5C875] hover:to-[#C89B3C] text-[#06352A] font-bold text-xs uppercase tracking-widest px-6 py-3 rounded-full transition-all duration-300 shadow-lg shadow-[#C89B3C]/20 hover:scale-105"
+            className="flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-[#C89B3C] to-[#B0873E] hover:from-[#E5C875] hover:to-[#C89B3C] text-[#06352A] font-bold text-[11px] uppercase tracking-[0.12em] px-4 py-2.5 rounded-full transition-all duration-300 shadow-lg shadow-[#C89B3C]/20 hover:scale-105"
           >
             <Calendar className="w-4 h-4" /> {t("header.reserve")}
           </Link>
         </div>
 
         {/* Mobile Controls (Menu + Lang) */}
-        <div className="xl:hidden flex items-center gap-3">
+        <div className="xl:hidden flex shrink-0 items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-1 border border-[#C89B3C]/40 rounded-full px-2 py-1 bg-[#06352A]">
             <button
               onClick={() => setLang("en")}
@@ -174,7 +118,7 @@ export default function Header() {
 
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
-        <div className="xl:hidden fixed inset-0 top-[70px] bg-[#06352A]/98 backdrop-blur-2xl z-40 border-t border-[#C89B3C]/25 p-8 flex flex-col justify-between animate-in fade-in slide-in-from-top duration-300">
+        <div className="xl:hidden absolute top-full left-0 right-0 max-h-[calc(100vh-5rem)] overflow-y-auto bg-[#06352A]/98 backdrop-blur-2xl z-40 border-t border-[#C89B3C]/25 p-6 sm:p-8 flex flex-col justify-between animate-in fade-in slide-in-from-top duration-300">
           <div className="flex flex-col gap-5">
             {navLinks.map((link) => (
               <Link

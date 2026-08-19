@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import LoadingScreen from "@/components/LoadingScreen";
 import { LanguageProvider } from "@/context/LanguageContext";
 
 const serifFont = Playfair_Display({
@@ -37,6 +38,7 @@ export default function RootLayout({
     <html lang="en" className={`${serifFont.variable} ${sansFont.variable} scroll-smooth`}>
       <body className="bg-[#FAF8F3] text-[#1E1E1E] font-sans antialiased selection:bg-[#C89B3C] selection:text-[#06352A] min-h-screen flex flex-col justify-between">
         <LanguageProvider>
+          <LoadingScreen />
           <Header />
           <main className="flex-grow">{children}</main>
           <Footer />
